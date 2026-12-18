@@ -26,7 +26,7 @@ namespace New_SSQE.Misc
         public static readonly string SSQE_UPDATER_ZIP = (Platforms.IsLinux ? linuxLinks : windowsLinks)["SSQE Updater Zip"];
 
         public static readonly string EDITOR_REDIRECT = "https://github.com/Avibah/Sound-Space-Quantum-Editor/releases/latest";
-        public static readonly string CHANGELOG = "https://raw.githubusercontent.com/Avibah/Sound-Space-Quantum-Editor/master/changelog";
+        public static readonly string CHANGELOG = "https://raw.githubusercontent.com/9u3/Sound-Space-Quantum-Editor/master/changelog";
 
         public static readonly string FEEDBACK_FORM = "https://forms.gle/Rh4RXKT9KyttJ9Dc6";
 

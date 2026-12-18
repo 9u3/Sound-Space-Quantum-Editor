@@ -2,6 +2,19 @@
 NOTICE: You are advised not to use Rhythia Online for uploading SSPM files as you cannot delete maps (nor do they accept valid GDPR data removal requests to do so).
 
 ----------------------------------
+    -- 3.0.0.0 - 12/18/2026 --
+
+- reworked the 3D preview into a perspective overlay on top of the grid ('GRAPHICS' tab > 3D Preview)
+  - notes approach from depth and fade/pop on hit, selected notes are highlighted, map VFX are applied
+  - the grid stays editable while the overlay is on
+- added a star rating button in the 'EXPORT' tab, which shows the map's star rating and max RP from the Rhythia API
+  - the rating is marked as outdated after the map is edited
+- added a pattern library in the 'PATTERNS' tab: save the selection as a named pattern, then place or delete it later
+  - patterns are stored as .sspattern files in the 'patterns' folder
+- added a spectrogram view behind the waveform on the track ('GRAPHICS' tab > Spectrogram)
+- the changelog is now loaded from github.com/9u3/Sound-Space-Quantum-Editor
+
+----------------------------------
    -- 2.3.5.4 - 6/14/2026 --
 
 - fixed clicking in the lyric box when editing extra objects causing a black screen

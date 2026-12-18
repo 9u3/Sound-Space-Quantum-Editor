@@ -2,6 +2,7 @@
 using New_SSQE.NewGUI.Base;
 using New_SSQE.NewGUI.CompoundControls;
 using New_SSQE.NewGUI.Controls;
+using New_SSQE.NewMaps;
 using New_SSQE.Preferences;
 using System.Drawing;
 
@@ -296,8 +297,34 @@ namespace New_SSQE.NewGUI.Windows
             CenterMode = CenterMode.None
         };
 
+        // Pattern library: name + save on the first row, saved patterns on the second
+        public static readonly GuiTextbox PatternNameBox = new(0, 612, 200, 40)
+        {
+            TextSize = 27
+        };
+        public static readonly GuiButton PatternSave = new(210, 612, 210, 40)
+        {
+            Text = "SAVE PATTERN",
+            TextSize = 27
+        };
+        public static readonly GuiButtonList PatternList = new(0, 660, 200, 40, PatternLibrary.Selection)
+        {
+            TextSize = 27
+        };
+        public static readonly GuiButton PatternPlace = new(210, 660, 100, 40)
+        {
+            Text = "PLACE",
+            TextSize = 27
+        };
+        public static readonly GuiButton PatternDelete = new(320, 660, 100, 40)
+        {
+            Text = "DELETE",
+            TextSize = 27
+        };
+
         public static readonly ControlContainer PatternsNav = new(10, 222, 545, 756, HFlip, VFlip, RotateBox, RotateButton, ScaleBox, ScaleButton, ApplyOnPaste, ClampSR, PasteReversed, MoveOnGridKey,
-            StoreNodes, ClearNodes, CurveBezier, BezierBox, BezierButton, RotateLabel, ScaleLabel, DrawBezierLabel);
+            StoreNodes, ClearNodes, CurveBezier, BezierBox, BezierButton, RotateLabel, ScaleLabel, DrawBezierLabel,
+            PatternNameBox, PatternSave, PatternList, PatternPlace, PatternDelete);
 
         // Player
         public static readonly GuiButtonDropdown CameraMode = new(0, 50, 150, 40, Settings.cameraMode)
@@ -707,27 +734,39 @@ namespace New_SSQE.NewGUI.Windows
             Text = "Quantum Grid Lines",
             TextSize = 26
         };
-        public static readonly GuiSlider ApproachRate = new(245, 290, 250, 32, Settings.approachRate)
+        public static readonly GuiCheckbox Preview3D = new(245, 250, 30, 30)
+        {
+            Setting = Settings.preview3d,
+            Text = "3D Preview",
+            TextSize = 26
+        };
+        public static readonly GuiCheckbox SpectrogramToggle = new(245, 290, 30, 30)
+        {
+            Setting = Settings.spectrogram,
+            Text = "Spectrogram",
+            TextSize = 26
+        };
+        public static readonly GuiSlider ApproachRate = new(245, 370, 250, 32, Settings.approachRate)
         {
             Style = ControlStyle.None
         };
-        public static readonly GuiSlider TrackCursorPos = new(245, 370, 250, 32, Settings.cursorPos)
+        public static readonly GuiSlider TrackCursorPos = new(245, 450, 250, 32, Settings.cursorPos)
         {
             Style = ControlStyle.None
         };
 
-        public static readonly GuiLabel ApproachRateLabel = new(245, 260, 250, 32)
+        public static readonly GuiLabel ApproachRateLabel = new(245, 340, 250, 32)
         {
             ColorSetting = Settings.color1,
             TextSize = 28
         };
-        public static readonly GuiLabel CursorPosLabel = new(245, 340, 250, 32)
+        public static readonly GuiLabel CursorPosLabel = new(245, 420, 250, 32)
         {
             ColorSetting = Settings.color1,
             TextSize = 28
         };
 
-        public static readonly ControlContainer GraphicsNav = new(1365, 222, 545, 756, Autoplay, ApproachSquares, GridNumbers, GridLetters, QuantumGridLines, ApproachRate, TrackCursorPos,
+        public static readonly ControlContainer GraphicsNav = new(1365, 222, 545, 756, Autoplay, ApproachSquares, GridNumbers, GridLetters, QuantumGridLines, Preview3D, SpectrogramToggle, ApproachRate, TrackCursorPos,
             ApproachRateLabel, CursorPosLabel, SmoothAutoplay);
 
         // Export
@@ -772,7 +811,12 @@ namespace New_SSQE.NewGUI.Windows
             Text = "Replace Audio ID",
             TextSize = 30
         };
-        public static readonly GuiLabel SRLabel = new(10, 70, 190, 320)
+        public static readonly GuiButton FetchStarRating = new(275, 420, 210, 40)
+        {
+            Text = "STAR RATING",
+            TextSize = 27
+        };
+        public static readonly GuiLabel SRLabel = new(10, 70, 190, 420)
         {
             ColorSetting = Settings.color1,
             TextSize = 28,
@@ -780,7 +824,7 @@ namespace New_SSQE.NewGUI.Windows
         };
 
         public static readonly ControlContainer ExportNav = new(1365, 222, 545, 756, SaveButton, SaveAsButton, ExportSwitch, ExportButton, ReplaceIDBox, ReplaceID, ConvertAudio,
-            ReplaceIDLabel, SRLabel);
+            FetchStarRating, ReplaceIDLabel, SRLabel);
         public static readonly GuiRadioPanelButton ConstantNavController = new(0,
             (RNavSnapping, SnappingNav),
             (RNavGraphics, GraphicsNav),
@@ -903,6 +947,11 @@ namespace New_SSQE.NewGUI.Windows
         public static readonly GuiGrid Grid = new(810, 390, 300, 300)
         {
             Stretch = StretchMode.None
+        };
+        public static readonly GuiGrid3d Grid3d = new(810, 390, 300, 300)
+        {
+            Stretch = StretchMode.None,
+            Visible = false
         };
         public static readonly GuiTrack Track = new(0, 0, 1920, 86);
 

@@ -724,9 +724,13 @@ namespace New_SSQE.NewGUI.Controls
                 FontRenderer.RenderData(FONT, keybindVerts);
             }
             
-            noteConstant.Render();
-            if (Settings.approachSquares.Value)
-                noteApproach.Render();
+            // The 3D overlay draws upcoming notes in perspective instead
+            if (!GuiGrid3d.OverlayActive)
+            {
+                noteConstant.Render();
+                if (Settings.approachSquares.Value)
+                    noteApproach.Render();
+            }
 
             if (Mapping.Current.RenderMode == ObjectRenderMode.Notes || Mapping.Current.ObjectMode == IndividualObjectMode.Note)
             {
@@ -759,7 +763,7 @@ namespace New_SSQE.NewGUI.Controls
         {
             base.PostRender(mousex, mousey, frametime);
 
-            if (Settings.gridNumbers.Value)
+            if (Settings.gridNumbers.Value && !GuiGrid3d.OverlayActive)
             {
                 FontRenderer.SetActive(FONT);
                 FontRenderer.SetColor(Style.Quaternary);

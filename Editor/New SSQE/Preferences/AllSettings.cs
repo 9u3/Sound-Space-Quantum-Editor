@@ -50,6 +50,8 @@ namespace New_SSQE.Preferences
         public static readonly Setting<bool> oldQuantumSnap = false;
         public static readonly Setting<bool> scaleMetronome = false;
         public static readonly Setting<bool> moveOnGridKey = false;
+        public static readonly Setting<bool> preview3d = false;
+        public static readonly Setting<bool> spectrogram = false;
 
         public static readonly Setting<float> editorBGOpacity = 255;
         public static readonly Setting<float> gridOpacity = 255;

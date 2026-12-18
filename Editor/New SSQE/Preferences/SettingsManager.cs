@@ -106,6 +106,7 @@ namespace New_SSQE.Preferences
             }
 
             Shader.FBOObject.Uniform4("NoteColors", noteColors);
+            Shader.FBOObject3D.Uniform4("NoteColors", noteColors);
             Shader.InstancedObject.Uniform4("NoteColors", noteColors);
             Shader.InstancedObjectExtra.Uniform4("NoteColors", noteColors);
             Shader.Sprite.Uniform4("NoteColors", noteColors);

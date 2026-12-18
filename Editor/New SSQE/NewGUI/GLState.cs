@@ -284,7 +284,17 @@ namespace New_SSQE.NewGUI
         public static void EnableFBO(int fbo, FramebufferTarget target = FramebufferTarget.Framebuffer)
         {
             if (fbo != _fbo[target])
-                GL.BindFramebuffer(FramebufferTarget.Framebuffer, fbo);
+                GL.BindFramebuffer(target, fbo);
+
+            // Binding Framebuffer sets both read and draw; binding either alone leaves Framebuffer ambiguous
+            if (target == FramebufferTarget.Framebuffer)
+            {
+                _fbo[FramebufferTarget.ReadFramebuffer] = fbo;
+                _fbo[FramebufferTarget.DrawFramebuffer] = fbo;
+            }
+            else
+                _fbo[FramebufferTarget.Framebuffer] = null;
+
             _fbo[target] = fbo;
         }
 

@@ -44,15 +44,12 @@ void main()
         vec2(blur, -blur)
     );
 
-    vec3 samples[9];
+    // Premultiplied color and alpha, blurred together
+    vec4 col = vec4(0.0f);
     for (int i = 0; i < 9; i++)
-        samples[i] = vec3(texture(texture0, texCoords.st + offsets[i]));
+        col += texture(texture0, texCoords.st + offsets[i]) * kernel[i];
 
-    vec3 col = vec3(0.0f);
-    for (int i = 0; i < 9; i++)
-        col += samples[i] * kernel[i];
-
-    FragColor = vec4(col, 1.0f);
+    FragColor = col;
 }";
 
         public FBOTextureShader() : base(vertex, fragment) { }

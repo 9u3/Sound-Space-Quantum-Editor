@@ -1,4 +1,5 @@
 ﻿using Avalonia.Markup.Xaml.Templates;
+using New_SSQE.EditHistory;
 using New_SSQE.Audio;
 using New_SSQE.Misc;
 using New_SSQE.Misc.Static;
@@ -18,12 +19,16 @@ namespace New_SSQE.NewGUI.Windows
 {
     internal partial class GuiWindowEditor : GuiWindow
     {
+        private static (int notes, int undoIndex, int undoCount, int rating) _lastStatsKey = (-1, -1, -1, -1);
+
         public GuiWindowEditor() : base(BackgroundSquare, StandardNavController, SpecialMapNavs, ConstantNavController, CopyButton, BackButton, Tempo,
             Timeline, MusicVolume, SfxVolume, PlayPause, ToastLabel, ZoomLabel, ZoomValueLabel, ClickModeLabel, TempoLabel,
             MusicVolumeLabel, MusicVolumeValueLabel, SfxVolumeLabel, SfxVolumeValueLabel, CurrentTimeLabel, CurrentMsLabel,
-            MusicMute, SfxMute, TotalTimeLabel, NotesLabel, Grid, Track)
+            MusicMute, SfxMute, TotalTimeLabel, NotesLabel, Grid, Grid3d, Track)
         {
             BackgroundSquare.Color = Color.FromArgb((int)Settings.editorBGOpacity.Value, 30, 30, 30);
+
+            Grid3d.Visible = Settings.preview3d.Value;
             
             LNavPlayer.Visible = Platforms.ExecutableExists("SSQE Player") || Settings.playtestGame.Value != "SSQE Player";
 
@@ -62,6 +67,8 @@ namespace New_SSQE.NewGUI.Windows
                 QuantumYLabel.Visible = !e.Value;
                 QuantumYOffset.Visible = !e.Value;
             };
+
+            Preview3D.ValueChanged += (s, e) => Grid3d.Visible = e.Value;
 
             StandardNavController.PanelButtonClickCallback = (e) => e == LNavPlayer && Settings.playtestGame.Value != "SSQE Player";
 
@@ -219,6 +226,29 @@ namespace New_SSQE.NewGUI.Windows
             StoreNodes.BindKeybind("storeNodes");
             ClearNodes.LeftClick += (s, e) => Mapping.Current.BezierNodes.Clear();
             BezierButton.LeftClick += (s, e) => Patterns.RunBezier();
+
+            PatternLibrary.Refresh();
+            PatternList.RefreshSetting();
+            PatternSave.LeftClick += (s, e) =>
+            {
+                PatternLibrary.SaveSelected(PatternNameBox.Text);
+                PatternList.RefreshSetting();
+            };
+            PatternPlace.LeftClick += (s, e) => PatternLibrary.PlaceSelected();
+            PatternDelete.LeftClick += (s, e) =>
+            {
+                if (!PatternLibrary.HasSelection)
+                    return;
+
+                MessageDialog.Show($"Delete the pattern '{PatternLibrary.Selection.Value.Current}'?\nThis removes its file from the patterns folder.", MBoxIcon.Warning, MBoxButtons.Yes_No, (result) =>
+                {
+                    if (result != DialogResult.Yes)
+                        return;
+
+                    PatternLibrary.DeleteSelected();
+                    PatternList.RefreshSetting();
+                });
+            };
             BezierButton.BindKeybind("drawBezier");
 
             RotateButton.LeftClick += (s, e) =>
@@ -518,6 +548,85 @@ namespace New_SSQE.NewGUI.Windows
 
             MusicMute.LeftClick += (s, e) => MusicPlayer.Volume = Settings.masterVolume.Value.Value;
             ConvertAudio.LeftClick += (s, e) => MusicPlayer.ConvertToMP3();
+            FetchStarRating.LeftClick += (s, e) => StarRating.Fetch();
+
+            UpdateMapStats();
+        }
+
+        private static void UpdateMapStats()
+        {
+            Map map = Mapping.Current;
+            int noteCount = map.Notes.Count;
+            float totalMs = Settings.currentTime.Value.Max;
+            float durationSec = totalMs / 1000f;
+
+            string stats = $"Notes: {noteCount}";
+
+            if (noteCount > 0 && durationSec > 0)
+            {
+                float avgNps = noteCount / durationSec;
+
+                float maxNps = 0;
+                float minNps = float.MaxValue;
+                float windowMs = 1000f;
+
+                int windowStart = 0;
+                for (int i = 0; i < noteCount; i++)
+                {
+                    float ms = map.Notes[i].Ms;
+                    while (windowStart < i && map.Notes[windowStart].Ms < ms - windowMs)
+                        windowStart++;
+                    float nps = i - windowStart + 1;
+                    if (nps > maxNps) maxNps = nps;
+                    if (nps < minNps) minNps = nps;
+                }
+
+                int timingCount = map.TimingPoints.Count;
+                int bookmarkCount = map.Bookmarks.Count;
+
+                int quantumCount = 0;
+                for (int i = 0; i < noteCount; i++)
+                {
+                    float x = map.Notes[i].X;
+                    float y = map.Notes[i].Y;
+                    bool onGrid = Math.Abs(x - Math.Round(x)) < 0.001f && Math.Abs(y - Math.Round(y)) < 0.001f;
+                    if (!onGrid) quantumCount++;
+                }
+
+                int mins = (int)(durationSec / 60);
+                int secs = (int)(durationSec % 60);
+
+                stats = string.Join('\n',
+                    $"Notes: {noteCount}",
+                    $"Length: {mins}:{secs:00}",
+                    $"",
+                    $"NPS avg: {avgNps:F1}",
+                    $"NPS max: {maxNps:F0}",
+                    $"NPS min: {minNps:F0}",
+                    $"",
+                    $"Timings: {timingCount}",
+                    $"Bookmarks: {bookmarkCount}",
+                    $"Quantum: {quantumCount} ({(noteCount > 0 ? quantumCount * 100f / noteCount : 0):F0}%)"
+                );
+            }
+
+            SRLabel.Text = stats + "\n\n" + StarRatingText();
+        }
+
+        private static string StarRatingText()
+        {
+            if (StarRating.Fetching)
+                return "SR: fetching...";
+
+            StarRating.Result? result = StarRating.Latest;
+
+            if (result == null)
+                return "SR: not fetched";
+            if (result.Rating is not float rating)
+                return $"SR: {result.Error}";
+
+            string stale = result.RawMap == StarRating.CurrentRawMap() ? "" : " (outdated)";
+            return $"SR: {rating:F2}{stale}\nMax RP: {StarRating.MaxRP(rating):F1}";
         }
 
         public override void Render(float mousex, float mousey, float frametime)
@@ -547,6 +656,14 @@ namespace New_SSQE.NewGUI.Windows
                 ObjectRenderMode.Special => $"{Mapping.Current.SpecialObjects.Count} Objects",
                 _ => ""
             };
+
+            // Refresh on any edit (undo history moves) or star rating progress, not every frame
+            var statsKey = (Mapping.Current.Notes.Count, UndoRedoManager._index, UndoRedoManager.actions.Count, StarRating.Version);
+            if (statsKey != _lastStatsKey)
+            {
+                _lastStatsKey = statsKey;
+                UpdateMapStats();
+            }
 
             if (LyricPreview.Visible)
             {

@@ -11,12 +11,14 @@ namespace New_SSQE.NewGUI.Base
         public static readonly Shader FBOTexture = new FBOTextureShader();
         public static readonly Shader FBOMain = new FBOMainShader();
         public static readonly Shader FBOObject = new FBOObjectShader();
+        public static readonly Shader FBOObject3D = new FBOObject3DShader();
         public static readonly Shader InstancedMain = new InstancedMainShader();
         public static readonly Shader InstancedObject = new InstancedObjectShader();
         public static readonly Shader InstancedMainExtra = new InstancedMainExtraShader();
         public static readonly Shader InstancedObjectExtra = new InstancedObjectExtraShader();
         public static readonly Shader Sprite = new SpriteShader();
         public static readonly Shader Waveform = new WaveformShader();
+        public static readonly Shader Spectrogram = new SpectrogramShader();
         public static readonly Shader Font = new FontShader();
         public static readonly Shader Unicode = new UnicodeShader();
 
@@ -30,6 +32,7 @@ namespace New_SSQE.NewGUI.Base
             InstancedObjectExtra.SetViewport(width, height);
             Sprite.SetViewport(width, height);
             Waveform.SetViewport(width, height);
+            Spectrogram.SetViewport(width, height);
             Font.SetViewport(width, height);
             Unicode.SetViewport(width, height);
         }

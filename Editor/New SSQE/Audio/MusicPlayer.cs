@@ -44,9 +44,15 @@ namespace New_SSQE.Audio
                 IsOGG = fileType.StartsWith("ogg");
 
                 if (tempoProvider != null)
+                {
                     Waveform.Load(tempoProvider);
+                    Spectrogram.Load(tempoProvider);
+                }
                 else
+                {
                     Waveform.Reset();
+                    Spectrogram.Reset();
+                }
 
                 Volume = Settings.masterVolume.Value.Value;
             }

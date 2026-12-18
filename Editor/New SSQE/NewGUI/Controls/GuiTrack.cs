@@ -664,6 +664,14 @@ namespace New_SSQE.NewGUI.Controls
         {
             base.Render(mousex, mousey, frametime);
 
+            if (Settings.spectrogram.Value)
+            {
+                float cursorPos = rect.Width * Settings.cursorPos.Value.Value / 100f;
+                float currentPos = Settings.currentTime.Value.Value * MS_TO_PX;
+
+                Spectrogram.Render(cursorPos - currentPos, MS_TO_PX, rect.Y, rect.Height);
+            }
+
             if (Settings.waveform.Value)
             {
                 float cursorPos = rect.Width * Settings.cursorPos.Value.Value / 100f;

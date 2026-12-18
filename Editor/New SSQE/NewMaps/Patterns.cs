@@ -11,9 +11,19 @@ namespace New_SSQE.NewMaps
     {
         public static void StorePattern(int index)
         {
-            List<Note> notes = Mapping.Current.Notes.Selected;
-            if (notes.Count == 0)
+            string? pattern = Encode(Mapping.Current.Notes.Selected);
+            if (pattern == null)
                 return;
+
+            Settings.patterns.Value[index] = pattern;
+            GuiWindowEditor.ShowInfo($"BOUND PATTERN {index}");
+        }
+
+        // Pattern string: "1" if times are in beat divisor steps (else "0" for raw ms), then ",x|y|time" per note
+        public static string? Encode(List<Note> notes)
+        {
+            if (notes.Count == 0)
+                return null;
 
             TimingPoint point = Timing.GetCurrentBpm(notes[0].Ms);
             bool onPoint = point.BPM > 0;
@@ -31,8 +41,7 @@ namespace New_SSQE.NewMaps
                 pattern += $",{x}|{y}|{time}";
             }
 
-            Settings.patterns.Value[index] = pattern;
-            GuiWindowEditor.ShowInfo($"BOUND PATTERN {index}");
+            return pattern;
         }
 
         public static void ClearPattern(int index)
@@ -41,11 +50,13 @@ namespace New_SSQE.NewMaps
             GuiWindowEditor.ShowInfo($"UNBOUND PATTERN {index}");
         }
 
-        public static void RecallPattern(int index)
+        public static void RecallPattern(int index) => Place(Settings.patterns.Value[index]);
+
+        // Adds the pattern's notes at the current time, stretched to the current beat divisor
+        public static void Place(string pattern)
         {
             try
             {
-                string pattern = Settings.patterns.Value[index];
                 if (pattern == "")
                     return;
 

@@ -134,6 +134,43 @@ namespace New_SSQE.NewGUI.Controls
                 bookmarkVerts.AddRange(GLVerts.Rect(x - 4f, y - 40f, 8f + (endX - x), 8f, hoveringBookmark == bookmark ? Style.Secondary : Style.Tertiary, 0.75f));
             }
 
+            // NPS density bars
+            List<float> densityVerts = [];
+            float totalMs = setting.Value.Max;
+            if (totalMs > 0 && Mapping.Current.Notes.Count > 0)
+            {
+                int bucketCount = (int)Math.Max(lineRect.Width / 3, 1);
+                float bucketMs = totalMs / bucketCount;
+                int[] buckets = new int[bucketCount];
+                float maxCount = 0;
+
+                for (int i = 0; i < Mapping.Current.Notes.Count; i++)
+                {
+                    int bucket = (int)Math.Clamp(Mapping.Current.Notes[i].Ms / bucketMs, 0, bucketCount - 1);
+                    buckets[bucket]++;
+                    if (buckets[bucket] > maxCount) maxCount = buckets[bucket];
+                }
+
+                if (maxCount > 0)
+                {
+                    float barWidth = lineRect.Width / bucketCount;
+                    Color densityColor = Settings.color3.Value;
+
+                    for (int i = 0; i < bucketCount; i++)
+                    {
+                        if (buckets[i] > 0)
+                        {
+                            float bx = lineRect.X + (float)i / bucketCount * lineRect.Width;
+                            float barHeight = buckets[i] / maxCount * 14f;
+                            float by = y - 18f - barHeight;
+                            float alpha = 0.3f + 0.7f * (buckets[i] / maxCount);
+
+                            densityVerts.AddRange(GLVerts.Rect(bx, by, Math.Max(barWidth, 1f), barHeight, densityColor, alpha));
+                        }
+                    }
+                }
+            }
+
             float[] main = base.Draw();
             float[] line = main[..36];
             float[] other = main[36..];
@@ -144,7 +181,7 @@ namespace New_SSQE.NewGUI.Controls
             float[] seLine = GLVerts.Rect(lineRect.X + start, lineRect.Y, width, lineRect.Height, Style.Tertiary);
             line = line.Concat(seLine).ToArray();
 
-            return line.Concat(other).Concat(bookmarkVerts).ToArray();
+            return densityVerts.ToArray().Concat(line).Concat(other).Concat(bookmarkVerts).ToArray();
         }
 
         public override void PreRender(float mousex, float mousey, float frametime)
