@@ -36,6 +36,24 @@ namespace New_SSQE.NewGUI.Windows
             NoteColorSquares.SetControls(squares);
         }
 
+        // Reads a colorset text file: one hex color per line ("#b0f396" or "b0f396"), other lines are skipped
+        private static List<Color> ParseColorset(string path)
+        {
+            List<Color> colors = [];
+
+            foreach (string line in File.ReadLines(path))
+            {
+                string hex = line.Trim().TrimStart('#');
+
+                if (hex.Length == 6 && int.TryParse(hex, System.Globalization.NumberStyles.HexNumber, null, out int rgb))
+                    colors.Add(Color.FromArgb(255, Color.FromArgb(rgb)));
+                if (colors.Count >= MainWindow.MaxNoteColors)
+                    break;
+            }
+
+            return colors;
+        }
+
         private bool resetQuery = false;
         private long resetTime;
 
@@ -161,6 +179,41 @@ namespace New_SSQE.NewGUI.Windows
                     Settings.RefreshColors();
                     RefreshNoteColors();
                 }
+            };
+
+            NoteColorImport.LeftClick += (s, e) =>
+            {
+                DialogResult result = new OpenFileDialog()
+                {
+                    Title = "Import Colorset",
+                    Filter = "Colorset Files (*.txt)|*.txt"
+                }.Show(Settings.noteColorsetFolder, out string fileName);
+
+                if (result != DialogResult.OK)
+                    return;
+
+                List<Color> colors;
+
+                try
+                {
+                    colors = ParseColorset(fileName);
+                }
+                catch (Exception ex)
+                {
+                    Logging.Log($"Failed to read colorset: {fileName}", LogSeverity.WARN, ex);
+                    colors = [];
+                }
+
+                if (colors.Count == 0)
+                {
+                    MessageDialog.Show("No colors found in this file. Expected one hex color per line, like #b0f396.", MBoxIcon.Warning, MBoxButtons.OK);
+                    return;
+                }
+
+                Settings.noteColors.Value.Clear();
+                Settings.noteColors.Value.AddRange(colors);
+                Settings.RefreshColors();
+                RefreshNoteColors();
             };
 
             NoteColorSquares.LeftClick += (s, e) =>

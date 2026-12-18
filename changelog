@@ -2,6 +2,12 @@
 NOTICE: You are advised not to use Rhythia Online for uploading SSPM files as you cannot delete maps (nor do they accept valid GDPR data removal requests to do so).
 
 ----------------------------------
+    -- 3.0.0.1 - 12/18/2026 --
+
+- added an 'IMPORT COLORSET' button next to note colors in settings
+  - imports a .txt file with one hex color per line (like #b0f396) and replaces the current note colors
+
+----------------------------------
     -- 3.0.0.0 - 12/18/2026 --
 
 - reworked the 3D preview into a perspective overlay on top of the grid ('GRAPHICS' tab > 3D Preview)

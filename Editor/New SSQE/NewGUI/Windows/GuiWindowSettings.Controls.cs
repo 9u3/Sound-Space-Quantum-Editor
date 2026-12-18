@@ -155,6 +155,11 @@ namespace New_SSQE.NewGUI.Windows
             TextSize = 30,
             CenterMode = CenterMode.None
         };
+        public static readonly GuiButton NoteColorImport = new(295, 500, 240, 50)
+        {
+            Text = "IMPORT COLORSET",
+            TextSize = 30
+        };
         public static readonly GuiLabel NoteColorInfo = new(0, 555, 195, 26)
         {
             Text = "LMB: Remove\nRMB: Move left",
@@ -227,7 +232,7 @@ namespace New_SSQE.NewGUI.Windows
 
         public static readonly ControlContainer ColorsNav = new(320, 0, 1220, 700, Color1Picker, Color1Label, Color1Square, Color2Picker, Color2Label, Color2Square,
             Color3Picker, Color3Label, Color3Square, Color4Picker, Color4Label, Color4Square, Color5Picker, Color5Label, Color5Square,
-            NoteColorPicker, NoteColorLabel, NoteColorInfo, NoteColorSquares, NoteColorHoverSquare,
+            NoteColorPicker, NoteColorImport, NoteColorLabel, NoteColorInfo, NoteColorSquares, NoteColorHoverSquare,
             EditorBGOpacityTextbox, EditorBGOpacityLabel, EditorBGOpacitySquare, GridOpacityTextbox, GridOpacityLabel, GridOpacitySquare,
             TrackOpacityTextbox, TrackOpacityLabel, TrackOpacitySquare);
 

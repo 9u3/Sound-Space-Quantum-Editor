@@ -91,6 +91,7 @@ namespace New_SSQE.Preferences
         public static readonly Setting<string> rhythiaFolderPath = "";
         public static readonly Setting<string> novaPath = "";
         public static readonly Setting<string> novaFolderPath = "";
+        public static readonly Setting<string> noteColorsetFolder = "";
         public static readonly Setting<string> phxmFolderPath = "";
         public static readonly Setting<string> replayPath = "";
         public static readonly Setting<string> playtestGame = "Rhythia Nightly";
