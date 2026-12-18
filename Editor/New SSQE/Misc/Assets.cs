@@ -34,6 +34,36 @@ namespace New_SSQE.Misc
         public static string HISTORY => Validate(_history);
         public static string MAPS => Validate(_maps);
 
+        // Writes the embedded default assets next to the executable: missing files always,
+        // and every file once per editor version so updated assets replace old copies
+        public static void ExtractEmbedded()
+        {
+            Assembly assembly = Assembly.GetExecutingAssembly();
+            string marker = Path.Combine(_this, "assets", "version.txt");
+            bool newVersion = !File.Exists(marker) || File.ReadAllText(marker).Trim() != Program.Version;
+
+            foreach (string resource in assembly.GetManifestResourceNames())
+            {
+                string name = resource.Replace('\\', '/');
+                if (!name.StartsWith("assets/"))
+                    continue;
+
+                string target = Path.Combine(_this, name);
+                if (!newVersion && File.Exists(target))
+                    continue;
+
+                Validate(Path.GetDirectoryName(target) ?? _this);
+
+                using Stream? source = assembly.GetManifestResourceStream(resource);
+                if (source == null)
+                    continue;
+                using FileStream output = File.Create(target);
+                source.CopyTo(output);
+            }
+
+            File.WriteAllText(marker, Program.Version);
+        }
+
         public static string ThisAt(params string[] path) => Path.Combine([THIS, .. path]);
         public static string CachedAt(params string[] path) => Path.Combine([CACHED, .. path]);
         public static string FontsAt(params string[] path) => Path.Combine([FONTS, .. path]);

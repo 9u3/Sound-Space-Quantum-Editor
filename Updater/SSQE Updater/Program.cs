@@ -26,7 +26,7 @@ namespace SSQE_Updater
                 
                 try
                 {
-                    WebClient.DownloadFile($"https://github.com/Avibah/Sound-Space-Quantum-Editor/releases/download/{newVersion}/{file}", file);
+                    WebClient.DownloadFile($"https://github.com/9u3/Sound-Space-Quantum-Editor/releases/download/{newVersion}/{file}", file);
                     ExtractFile();
                 }
                 catch
@@ -42,7 +42,7 @@ namespace SSQE_Updater
                 {
                     List<string> overwrites = [];
 
-                    var overwriteList = WebClient.DownloadString("https://raw.githubusercontent.com/Avibah/Sound-Space-Quantum-Editor/master/updater_overwrite");
+                    var overwriteList = WebClient.DownloadString("https://raw.githubusercontent.com/9u3/Sound-Space-Quantum-Editor/master/updater_overwrite");
                     var split = overwriteList.Split('\n');
                     var overwriteVersion = "";
 
@@ -78,7 +78,7 @@ namespace SSQE_Updater
             {
                 try
                 {
-                    var redirect = WebClient.GetRedirect("https://github.com/Avibah/Sound-Space-Quantum-Editor/releases/latest");
+                    var redirect = WebClient.GetRedirect("https://github.com/9u3/Sound-Space-Quantum-Editor/releases/latest");
 
                     if (!string.IsNullOrWhiteSpace(redirect))
                     {

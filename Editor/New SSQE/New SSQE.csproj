@@ -14,6 +14,16 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- TODO: Set up project for NativeAOT, and remove Avalonia dependency and add custom forms beforehand -->
     <PublishAot>false</PublishAot>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <!-- Publish settings, used by publish.ps1 in the repository root -->
+  <PropertyGroup>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>embedded</DebugType>
   </PropertyGroup>
   <ItemGroup>
     <Content Remove="C:\Users\Owner\.nuget\packages\soundflow\1.4.0\contentFiles\any\net8.0\STATEMENT.md" />
@@ -47,6 +57,11 @@
 
   <ItemGroup>
     <Content Include="dependencies\Icon.ico" />
+  </ItemGroup>
+
+  <!-- Default assets ship inside the executable and are written next to it on startup (see Assets.ExtractEmbedded) -->
+  <ItemGroup>
+    <EmbeddedResource Include="dependencies\assets\**\*" LogicalName="assets/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

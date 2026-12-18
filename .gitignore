@@ -4,3 +4,4 @@
 *.asset
 *.pdb
 *.ini
+release/

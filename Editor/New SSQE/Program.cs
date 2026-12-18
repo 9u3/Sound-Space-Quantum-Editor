@@ -30,6 +30,15 @@ namespace New_SSQE
 
         private static void Start()
         {
+            try
+            {
+                Assets.ExtractEmbedded();
+            }
+            catch (Exception ex)
+            {
+                Logging.Log("Failed to extract embedded assets", LogSeverity.WARN, ex);
+            }
+
             Platforms.CheckDependencies();
             BuildAvaloniaApp();
 
