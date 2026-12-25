@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using New_SSQE.Audio;
 using New_SSQE.NewMaps;
 using New_SSQE.Objects;
@@ -29,6 +30,7 @@ namespace New_SSQE.NewGUI
             InitializeComponent();
             PointList.Items = Dataset;
             AdjustNotes.IsChecked = Settings.adjustNotes.Value;
+            EndBox.Text = ((long)MusicPlayer.TotalTime.TotalMilliseconds).ToString();
         }
 
         private void AdjustNotes_Checked(object sender, RoutedEventArgs e)
@@ -515,24 +517,49 @@ namespace New_SSQE.NewGUI
 
         private void DetectBPM_Click(object sender, RoutedEventArgs e)
         {
-            try
+            if (!long.TryParse(StartBox.Text, out long start) || !long.TryParse(EndBox.Text, out long end) || end <= start)
             {
-                long start = long.Parse(StartBox.Text);
-                long end = long.Parse(EndBox.Text);
-
-                if (end > start)
-                {
-                    if (!Settings.detectWarningShown.Value)
-                    {
-                        MessageDialog.Show("BPM detection results are rarely accurate! Make sure to test and adjust the result before using it in your map.\n\nThis may be used as a general baseline but not the final answer for this song's BPM.", MBoxIcon.Warning, MBoxButtons.OK);
-                        Settings.detectWarningShown.Value = true;
-                    }
-
-                    MusicPlayer.Pause();
-                    ResultBox.Text = MusicPlayer.DetectBPM(start, end).ToString();
-                }
+                MessageDialog.Show("The end of the range must be after the start.", MBoxIcon.Warning, MBoxButtons.OK);
+                return;
             }
-            catch { }
+
+            if (!Settings.detectWarningShown.Value)
+            {
+                MessageDialog.Show("BPM detection only works where the BPM doesn't change, and may show half or double the BPM you expect.\n\nMake sure to test the result before using it in your map.", MBoxIcon.Warning, MBoxButtons.OK);
+                Settings.detectWarningShown.Value = true;
+            }
+
+            Detect.IsEnabled = false;
+            Detect.Content = "Detecting...";
+            ResultList.Items = null;
+
+            MusicPlayer.DetectTempo(start, end).ContinueWith(task => Dispatcher.UIThread.Post(() =>
+            {
+                Detect.IsEnabled = true;
+                Detect.Content = "Detect BPM";
+
+                if (task.Exception != null)
+                    Logging.Log("BPM detection failed", LogSeverity.WARN, task.Exception);
+
+                List<TempoResult> results = task.IsCompletedSuccessfully ? task.Result : [];
+                double total = results.Sum(n => n.Fitness);
+
+                if (results.Count == 0)
+                    MessageDialog.Show("No BPM was found in this range.", MBoxIcon.Info, MBoxButtons.OK);
+                else
+                    ResultList.Items = results.ConvertAll(n => new DetectedTempo(Math.Round(n.BPM, 3), (long)Math.Round(n.Offset), $"{n.Fitness / total:P0}"));
+            }));
         }
+
+        private void ResultSelection_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (ResultList.SelectedItem is DetectedTempo result)
+            {
+                BPMBox.Text = result.BPM.ToString();
+                OffsetBox.Text = result.Ms.ToString();
+            }
+        }
+
+        private record DetectedTempo(double BPM, long Ms, string Fit);
     }
 }

@@ -2,6 +2,14 @@
 NOTICE: You are advised not to use Rhythia Online for uploading SSPM files as you cannot delete maps (nor do they accept valid GDPR data removal requests to do so).
 
 ----------------------------------
+    -- 3.0.0.2 - 12/25/2026 --
+
+- replaced the BPM detector in the 'BPM SETUP' window with a port of ArrowVortex's detector
+  - shows up to 3 possible BPMs with an offset and fit for each, click one to fill in the BPM and offset boxes
+  - scans the whole song by default, and works best on a range where the BPM doesn't change
+- fixed the editor freezing when opening the 'BPM SETUP' window on some Windows PCs
+
+----------------------------------
     -- 3.0.0.1 - 12/18/2026 --
 
 - added an 'IMPORT COLORSET' button next to note colors in settings

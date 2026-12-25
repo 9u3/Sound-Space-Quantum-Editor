@@ -201,21 +201,38 @@ namespace New_SSQE.Audio
         public static bool IsOGG { get; private set; } = false;
 
         /// <summary>
-        /// Attempts to detect a BPM between two millisecond timestamps, returning 0 if detection failed
+        /// Finds the most likely tempos between two millisecond timestamps in the background, assuming the tempo is constant between them
         /// </summary>
-        /// <param name="start">The start position of the range to detect BPM from, in milliseconds</param>
-        /// <param name="end">The end position of the range to detect BPM from, in milliseconds</param>
-        /// <returns>The detected BPM, or 0 if detection failed</returns>
-        public static float DetectBPM(long start, long end)
+        /// <param name="start">The start position of the range to scan, in milliseconds</param>
+        /// <param name="end">The end position of the range to scan, in milliseconds</param>
+        /// <returns>Up to 3 tempos, best first, where each offset is the timestamp of the first beat in the range</returns>
+        public static Task<List<TempoResult>> DetectTempo(long start, long end)
         {
             if (tempoProvider == null)
-                return 0;
+                return Task.FromResult<List<TempoResult>>([]);
 
-            int sampleRate = tempoProvider.Format.SampleRate;
-            int startOffset = (int)(start / 1000d * sampleRate);
-            int endOffset = (int)(end / 1000d * sampleRate);
+            TempoProvider provider = tempoProvider;
+            double musicOffset = MusicOffset;
+            int sampleRate = provider.Format.SampleRate;
 
-            return tempoProvider.GetBPM(startOffset, endOffset);
+            // Timestamps are shifted from positions in the audio by the music offset
+            double audioStart = Math.Max(0, start - musicOffset);
+            double audioEnd = Math.Max(0, end - musicOffset);
+
+            return Task.Run(() =>
+            {
+                float[] samples = provider.GetMono((int)(audioStart / 1000 * sampleRate), (int)(audioEnd / 1000 * sampleRate));
+
+                return TempoDetector.Detect(samples, sampleRate).ConvertAll(n =>
+                {
+                    double beat = 60000 / n.BPM;
+                    double offset = audioStart + n.Offset + musicOffset;
+
+                    while (offset < Math.Max(0, start))
+                        offset += beat;
+                    return n with { Offset = offset };
+                });
+            });
         }
     }
 }

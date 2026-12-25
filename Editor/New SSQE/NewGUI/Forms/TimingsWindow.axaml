@@ -1,14 +1,14 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="New_SSQE.NewGUI.TimingsWindow"
-        Width="390" Height="635" CanResize="False"
+        Width="390" Height="737" CanResize="False"
         WindowStartupLocation="CenterScreen">
 
   <StackPanel>
     <!-- Main panel -->
-    <Panel Width="390" Height="635"
+    <Panel Width="390" Height="737"
            Background="#f1f1f1">
-      <Panel Width="360" Height="605">
+      <Panel Width="360" Height="707">
 
         <!-- Point List -->
         <DataGrid Width="360" Height="370" Name="PointList"
@@ -28,7 +28,7 @@
         </DataGrid>
 
         <!-- Other -->
-        <Panel Width="360" Height="230"
+        <Panel Width="360" Height="332"
                VerticalAlignment="Bottom">
           <!-- BPM,Offset Panel -->
           <Panel Width="170" Height="45"
@@ -129,7 +129,7 @@
           </Panel>
 
           <!-- Importing,Tapper,Detect Panel -->
-          <Panel Width="360" Height="105"
+          <Panel Width="360" Height="207"
                  VerticalAlignment="Bottom">
 
             <!-- Import Left -->
@@ -176,9 +176,27 @@
               </Button>
             </Panel>
 
+            <!-- Detect Results -->
+            <DataGrid Width="360" Height="97" Name="ResultList"
+                      RowHeight="20" SelectionMode="Single"
+                      AutoGenerateColumns="False"
+                      CanUserReorderColumns="False"
+                      CanUserSortColumns="False"
+                      IsReadOnly="True"
+                      VerticalAlignment="Bottom"
+                      GridLinesVisibility="All"
+                      Background="White" RowBackground="WhiteSmoke"
+                      SelectionChanged="ResultSelection_Changed">
+              <DataGrid.Columns>
+                <DataGridTextColumn Width="120" Header="Detected BPM" Binding="{Binding BPM}"/>
+                <DataGridTextColumn Width="120" Header="Offset (ms)" Binding="{Binding Ms}"/>
+                <DataGridTextColumn Width="120" Header="Fit" Binding="{Binding Fit}"/>
+              </DataGrid.Columns>
+            </DataGrid>
+
             <!-- Tapper,Detect Panel -->
-            <Panel Width="360" Height="50"
-                   VerticalAlignment="Bottom">
+            <Panel Width="360" Height="50" Margin="0,55,0,0"
+                   VerticalAlignment="Top">
               <!-- Tapper,Detect Left -->
               <Panel Width="178" Height="50"
                      HorizontalAlignment="Left">
@@ -218,14 +236,9 @@
                          VerticalAlignment="Bottom">0</TextBox>
 
                 <!-- Detect Misc -->
-                <Button Width="86" Height="22" Name="Detect"
+                <Button Width="86" Height="50" Name="Detect"
                         HorizontalAlignment="Right"
-                        VerticalAlignment="Top"
                         Click="DetectBPM_Click">Detect BPM</Button>
-                <TextBox Width="86" Height="22" MinHeight="22" Name="ResultBox"
-                         IsReadOnly="True" HorizontalContentAlignment="Center"
-                         HorizontalAlignment="Right" Background="LightGray"
-                         VerticalAlignment="Bottom">0</TextBox>
               </Panel>
             </Panel>
           </Panel>

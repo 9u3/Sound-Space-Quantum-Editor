@@ -146,47 +146,29 @@ namespace New_SSQE.Audio
         }
 
         /// <summary>
-        /// Attempts to detect the BPM of a given range of samples, returning 0 if detection failed
+        /// Copies a range of audio mixed down to mono, without affecting playback
         /// </summary>
-        /// <param name="startSamples">The start position of the range of samples to scan</param>
-        /// <param name="endSamples">The end position of the range of samples to scan</param>
-        /// <returns>The detected BPM, or 0 if detection failed</returns>
-        public float GetBPM(int startSamples, int endSamples)
+        /// <param name="startFrame">The first frame to copy</param>
+        /// <param name="endFrame">The frame to stop at</param>
+        public float[] GetMono(int startFrame, int endFrame)
         {
-            int channels = Format.Channels;
-            startSamples = startSamples / channels * channels;
-            endSamples = endSamples / channels * channels;
+            int channels = _format.Channels;
+            int frames = _samples.Length / channels;
 
-            float tempo = Tempo;
-            float bpm = 0;
+            startFrame = Math.Clamp(startFrame, 0, frames);
+            endFrame = Math.Clamp(endFrame, startFrame, frames);
 
-            for (int i = 0; i < 5; i++)
+            float[] mono = new float[endFrame - startFrame];
+
+            for (int i = 0; i < mono.Length; i++)
             {
-                Tempo = 1 / (float)Math.Pow(2, i);
-
-                Seek(startSamples);
-                BpmDetect detector = new(channels, Format.SampleRate);
-
-                float[] buffer = new float[4096];
-
-                while (_playbackPosition < endSamples)
-                {
-                    int samplesRead = ReadBytes(buffer);
-                    detector.InputSamples(buffer, samplesRead / channels);
-
-                    if (samplesRead == 0)
-                        break;
-                }
-
-                bpm = detector.GetBpm();
-                if (bpm > 0)
-                    break;
-
-                Logging.Log($"BPM detect pass {i} failed");
+                float sum = 0;
+                for (int c = 0; c < channels; c++)
+                    sum += _samples[(startFrame + i) * channels + c];
+                mono[i] = sum / channels;
             }
 
-            Tempo = tempo;
-            return bpm;
+            return mono;
         }
 
         public void Dispose()

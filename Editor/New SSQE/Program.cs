@@ -57,6 +57,8 @@ namespace New_SSQE
         public static AppBuilder BuildAvaloniaApp()
             => AppBuilder.Configure<App>()
                 .UsePlatformDetect()
+                // Avalonia's compositor can deadlock with the editor's own event loop when a window opens
+                .With(new Win32PlatformOptions { UseWindowsUIComposition = false })
                 .SetupWithoutStarting();
 
         private static void LogSystemInfo()
