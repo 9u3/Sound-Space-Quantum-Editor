@@ -1,5 +1,6 @@
 ﻿using OpenTK.Graphics.OpenGL;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.GraphicsLibraryFramework;
@@ -159,6 +160,57 @@ namespace New_SSQE
             
             GL.Enable(EnableCap.Blend);
             GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+        }
+
+        // Timer resolution OpenTK uses for its own loop on Windows, in milliseconds
+        private const int SCHEDULER_PERIOD = 8;
+
+        /// <summary>
+        /// Replaces OpenTK's loop on Windows, which locks this thread to the first CPU core. Mouse and graphics driver interrupts
+        /// usually run on that core, so the editor would stutter whenever another program used the GPU heavily.
+        /// </summary>
+        public override unsafe void Run()
+        {
+            if (!EventPump.Supported)
+            {
+                base.Run();
+                return;
+            }
+
+            EventPump.timeBeginPeriod(SCHEDULER_PERIOD);
+            Context.MakeCurrent();
+
+            OnLoad();
+            OnResize(new ResizeEventArgs(ClientSize));
+
+            Stopwatch frameTimer = Stopwatch.StartNew();
+
+            while (!GLFW.WindowShouldClose(WindowPtr))
+            {
+                double period = UpdateFrequency == 0 ? 0 : 1 / UpdateFrequency;
+                double elapsed = frameTimer.Elapsed.TotalSeconds;
+
+                if (elapsed > period)
+                {
+                    frameTimer.Restart();
+                    NewInputFrame();
+
+                    // Up to half of each frame, so other windows on this thread still respond while the editor runs at a low FPS
+                    if (!EventPump.Process(Math.Max(2, period * 1000 / 2)))
+                        Close();
+
+                    UpdateTime = elapsed;
+                    OnUpdateFrame(new FrameEventArgs(elapsed));
+                    OnRenderFrame(new FrameEventArgs(elapsed));
+                }
+
+                double remaining = period - frameTimer.Elapsed.TotalSeconds;
+                if (remaining > 0)
+                    OpenTK.Core.Utils.AccurateSleep(remaining, SCHEDULER_PERIOD);
+            }
+
+            OnUnload();
+            EventPump.timeEndPeriod(SCHEDULER_PERIOD);
         }
 
         private double frameTime;

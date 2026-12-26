@@ -55,6 +55,10 @@ namespace New_SSQE.NewGUI.Base
                 };
             }
 
+            // A saved name that no longer exists shows the first option as selected, so store that option too
+            if (setting != null)
+                setting.Value = active.Text;
+
             SelectionChanged?.Invoke(this, new(active));
         }
 

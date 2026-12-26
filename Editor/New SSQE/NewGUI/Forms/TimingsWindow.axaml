@@ -40,11 +40,22 @@
                      HorizontalAlignment="Right"
                      VerticalAlignment="Top">0</TextBox>
 
-            <Label Width="80" Height="20"
+            <Label Width="34" Height="20"
                    HorizontalAlignment="Left"
                    VerticalAlignment="Top">
               <TextBlock Text="  BPM"/>
             </Label>
+
+            <Button Width="21" Height="20" Padding="0" Margin="34,0,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    ToolTip.Tip="Halve BPM"
+                    Click="HalveBPM_Click">&#xBD;</Button>
+            <Button Width="21" Height="20" Padding="0" Margin="57,0,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    ToolTip.Tip="Double BPM"
+                    Click="DoubleBPM_Click">2x</Button>
 
             <!-- Offset -->
             <TextBox Width="90" Height="20" MinHeight="20" Name="OffsetBox"

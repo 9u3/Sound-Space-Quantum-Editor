@@ -2,6 +2,15 @@
 NOTICE: You are advised not to use Rhythia Online for uploading SSPM files as you cannot delete maps (nor do they accept valid GDPR data removal requests to do so).
 
 ----------------------------------
+    -- 3.0.0.3 - 12/26/2026 --
+
+- fixed the FPS dropping to single digits while moving the mouse when another program uses the GPU heavily (Windows)
+- fixed the 'PLAYTEST' button doing nothing until a game was picked again in settings
+- added 1/2x and 2x buttons next to the BPM box in the 'BPM SETUP' window
+- fixed removing notes that were already gone deleting unrelated notes instead
+- fixed mines gaining an extra empty field every time a map was saved and loaded
+
+----------------------------------
     -- 3.0.0.2 - 12/25/2026 --
 
 - replaced the BPM detector in the 'BPM SETUP' window with a port of ArrowVortex's detector

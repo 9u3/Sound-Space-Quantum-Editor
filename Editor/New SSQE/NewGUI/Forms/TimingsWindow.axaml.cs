@@ -515,6 +515,17 @@ namespace New_SSQE.NewGUI
             }
         }
 
+        private void HalveBPM_Click(object sender, RoutedEventArgs e) => ScaleBPM(0.5m);
+
+        private void DoubleBPM_Click(object sender, RoutedEventArgs e) => ScaleBPM(2);
+
+        // Decimal keeps values like 173.1 from picking up rounding errors
+        private void ScaleBPM(decimal factor)
+        {
+            if (decimal.TryParse(BPMBox.Text, out decimal bpm) && Math.Abs(bpm) < 1_000_000_000)
+                BPMBox.Text = (bpm * factor).ToString("0.######");
+        }
+
         private void DetectBPM_Click(object sender, RoutedEventArgs e)
         {
             if (!long.TryParse(StartBox.Text, out long start) || !long.TryParse(EndBox.Text, out long end) || end <= start)

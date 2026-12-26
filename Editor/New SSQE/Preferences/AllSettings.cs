@@ -94,7 +94,7 @@ namespace New_SSQE.Preferences
         public static readonly Setting<string> noteColorsetFolder = "";
         public static readonly Setting<string> phxmFolderPath = "";
         public static readonly Setting<string> replayPath = "";
-        public static readonly Setting<string> playtestGame = "Rhythia Nightly";
+        public static readonly Setting<string> playtestGame = "Rhythia";
         public static readonly Setting<ListSetting> cameraMode = new ListSetting(0, "half lock", "full lock", "spin");
         public static readonly Setting<ListSetting> modchartGame = new ListSetting(1, "Rhythia", "Novastra");
         public static readonly Setting<ListSetting> exportType = new ListSetting(0, "Nightly (SSPM)", "Rewrite (PHXM)", "Novastra (NPK)");

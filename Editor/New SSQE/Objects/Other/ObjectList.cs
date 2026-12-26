@@ -142,101 +142,84 @@ namespace New_SSQE.Objects.Other
 
         public new void Sort()
         {
-            Sort((x, y) => (int)(x.Ms - y.Ms));
+            // Objects at the same time stay in creation order, so every collaborator sees and saves the same order
+            Sort((x, y) => x.Ms != y.Ms ? x.Ms.CompareTo(y.Ms) : x.Uid.CompareTo(y.Uid));
             GuiWindowEditor.Timeline.RefreshInstances();
         }
 
 
 
-        public void RemoveAll(List<T> items)
+        /// <summary>
+        /// Raised after an edit, undo or redo with the objects it removed and added. An object that was changed is in both, with the same <see cref="MapObject.Uid"/>
+        /// </summary>
+        public event Action<List<T>, List<T>>? Edited;
+
+        /// <summary>
+        /// Swaps objects without adding to the edit history, keeping the current selection and bezier nodes
+        /// </summary>
+        /// <param name="objects">The new state of each object by its <see cref="MapObject.Uid"/>, or null to remove it</param>
+        public void ReplaceByUid(Dictionary<ulong, T?> objects)
         {
-            if (items.Count == 0)
-                return;
+            HashSet<ulong> selected = [.. Selected.Select(n => n.Uid)];
+            List<ulong> nodes = GetNodeUids();
+
+            RemoveAll(n => objects.ContainsKey(n.Uid));
+            AddRange(objects.Values.OfType<T>());
+
             Sort();
-
-            T[] set = [.. items.OrderBy(n => n.Ms)];
-            (int low, int high) = SearchRange(set[0].Ms, set.Last().Ms);
-
-            List<T> start = this[..low];
-            List<T> end = this[high..];
-
-            T[] replace = new T[Math.Max(0, high - low - items.Count)];
-            int repIndex = 0;
-            int curIndex = 0;
-
-            while (low < high)
-            {
-                long cutoff = this[low].Ms;
-                bool found = false;
-
-                for (int i = curIndex; i < set.Length; i++)
-                {
-                    if (set[i].Ms < cutoff)
-                    {
-                        curIndex++;
-                        continue;
-                    }
-
-                    if (set[i].Ms > cutoff)
-                        break;
-
-                    if (this[low] != set[i])
-                        continue;
-
-                    found = true;
-                    break;
-                }
-
-                if (!found && repIndex < replace.Length)
-                    replace[repIndex++] = this[low];
-                low++;
-            }
-
-            base.Clear();
-            AddRange(start);
-            AddRange(replace);
-            AddRange(end);
-
-            UpdateSelection();
+            Selected = [.. this.Where(n => selected.Contains(n.Uid))];
+            SetNodeUids(nodes);
         }
 
+        private List<ulong> GetNodeUids() => [.. BezierNodes.Where(n => n < Count).Select(n => this[n].Uid)];
 
+        private void SetNodeUids(List<ulong> uids)
+        {
+            BezierNodes = [];
+
+            for (int i = 0; i < Count && BezierNodes.Count < uids.Count; i++)
+                if (uids.Contains(this[i].Uid))
+                    BezierNodes.Add(i);
+        }
+
+        // Objects that a collaborator changed or removed in the meantime are left as they are
+        private void Replace(List<T> oldObjects, List<T> newObjects)
+        {
+            HashSet<T> toRemove = [.. oldObjects];
+            List<T> removed = [.. this.Where(toRemove.Contains)];
+
+            HashSet<ulong> blocked = [.. this.Select(n => n.Uid)];
+            blocked.UnionWith(oldObjects.Select(n => n.Uid));
+            blocked.ExceptWith(removed.Select(n => n.Uid));
+
+            List<T> added = [.. newObjects.Where(n => !blocked.Contains(n.Uid))];
+
+            RemoveAll(toRemove.Contains);
+            AddRange(added);
+
+            Sort();
+            Selected = [.. added];
+
+            Edited?.Invoke(removed, added);
+        }
 
         public void Modify_Replace(string label, List<T> oldObjects, List<T> newObjects)
         {
-            bool bezier = BezierNodes.Count > 0;
             label = label.Replace("[S]", Math.Max(oldObjects.Count, newObjects.Count) > 1 ? "S" : "");
 
             oldObjects = [..oldObjects];
             newObjects = [..newObjects];
 
-            List<int> oldBez = [..BezierNodes];
-            List<int> newBez = [];
-
-            for (int i = 0; i < BezierNodes.Count; i++)
-            {
-                if (BezierNodes[i] < Count + newObjects.Count - oldObjects.Count)
-                    newBez.Add(BezierNodes[i]);
-            }
+            List<ulong> nodes = GetNodeUids();
 
             UndoRedoManager.Add(label, () =>
             {
-                RemoveAll(newObjects);
-                AddRange(oldObjects);
-
-                Sort();
-                Selected = [..oldObjects];
-
-                BezierNodes = [..oldBez];
+                Replace(newObjects, oldObjects);
+                SetNodeUids(nodes);
             }, () =>
             {
-                RemoveAll(oldObjects);
-                AddRange(newObjects);
-
-                Sort();
-                Selected = [..newObjects];
-
-                BezierNodes = [..newBez];
+                Replace(oldObjects, newObjects);
+                SetNodeUids(nodes);
             });
         }
 
@@ -245,7 +228,15 @@ namespace New_SSQE.Objects.Other
             if (toModify.Count == 0)
                 return;
 
-            List<T> completed = [.. toModify.Select(n => n.Clone()).Cast<T>()];
+            List<T> completed = [];
+
+            foreach (T obj in toModify)
+            {
+                T clone = (T)obj.Clone();
+                clone.Uid = obj.Uid;
+                completed.Add(clone);
+            }
+
             completed.ForEach(action);
 
             Modify_Replace(label, toModify, completed);
