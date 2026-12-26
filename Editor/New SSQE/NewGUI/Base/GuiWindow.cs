@@ -184,9 +184,7 @@ namespace New_SSQE.NewGUI.Base
             if (SoundEngine.SupportedExtensions.Contains(Path.GetExtension(file)))
             {
                 string id = FormatUtils.FixID(Path.GetFileNameWithoutExtension(file));
-                if (file != Assets.CachedAt($"{id}.asset"))
-                    File.Copy(file, Assets.CachedAt($"{id}.asset"), true);
-
+                MusicPlayer.Import(file, id);
                 loaded = Mapping.Load(id);
             }
             else if (Path.GetExtension(file) != ".ini")

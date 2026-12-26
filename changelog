@@ -2,6 +2,14 @@
 NOTICE: You are advised not to use Rhythia Online for uploading SSPM files as you cannot delete maps (nor do they accept valid GDPR data removal requests to do so).
 
 ----------------------------------
+    -- 3.0.0.4 - 12/26/2026 --
+
+- fixed .m4a and some other audio files failing to load with 'Corrupted sample data'
+- imported audio that isn't MP3 or OGG Vorbis (like .m4a, .flac and .wav) is now converted to MP3, so exported maps play in games
+- fixed converting audio to MP3 shifting it by 25ms
+- fixed some MP3 files failing to load
+
+----------------------------------
     -- 3.0.0.3 - 12/26/2026 --
 
 - fixed the FPS dropping to single digits while moving the mouse when another program uses the GPU heavily (Windows)

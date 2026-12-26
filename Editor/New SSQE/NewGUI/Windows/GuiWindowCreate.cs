@@ -1,4 +1,5 @@
-﻿using New_SSQE.Misc;
+﻿using New_SSQE.Audio;
+using New_SSQE.Misc;
 using New_SSQE.NewGUI.Base;
 using New_SSQE.NewMaps;
 using New_SSQE.NewMaps.Parsing;
@@ -35,7 +36,7 @@ namespace New_SSQE.NewGUI.Windows
                     id = FormatUtils.FixID(AudioIDBoxSoundSpace.Text);
 
                 if (File.Exists(path))
-                    File.Copy(path, Assets.CachedAt($"{id}.asset"), true);
+                    MusicPlayer.Import(path, id);
 
                 Mapping.Load(id);
             };

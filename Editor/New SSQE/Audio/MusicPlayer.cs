@@ -1,4 +1,5 @@
 ﻿using New_SSQE.Misc;
+using New_SSQE.NewGUI;
 using New_SSQE.NewGUI.Dialogs;
 using New_SSQE.NewGUI.Windows;
 using New_SSQE.NewMaps;
@@ -66,6 +67,49 @@ namespace New_SSQE.Audio
             Stop();
 
             return true;
+        }
+
+        /// <summary>
+        /// Copies <paramref name="file"/> into the audio cache for <paramref name="id"/>, converting it to MP3 first if games can't play its format
+        /// </summary>
+        /// <param name="file">The file to import music from</param>
+        /// <param name="id">The sound ID to import the music as</param>
+        public static void Import(string file, string id)
+        {
+            string asset = Assets.CachedAt($"{id}.asset");
+            string encoding = Assets.TempAt("tempimport.mp3");
+            MessageDialog? progress = null;
+
+            try
+            {
+                bool converted = SoundEngine.EncodeIfNeeded(file, encoding, () =>
+                {
+                    progress = MessageDialog.Show("Converting audio to MP3...\n\nThis can take a while for long songs.", MBoxIcon.Info, MBoxButtons.OK);
+                    // Drawn now, as nothing else is drawn until the conversion is done
+                    MainWindow.Instance.ForceRender();
+                });
+
+                if (progress != null)
+                    Windowing.Close(progress);
+
+                if (converted)
+                {
+                    File.Move(encoding, asset, true);
+                    Logging.Log($"Converted imported audio to MP3 - {file}");
+                    return;
+                }
+
+                if (progress != null)
+                    MessageDialog.Show($"Failed to convert audio to MP3 [{Path.GetFileName(file)}]\n\nIt may still work in the editor, but not in games.", MBoxIcon.Warning, MBoxButtons.OK);
+            }
+            catch (Exception ex)
+            {
+                // Loading the copied file reports what's wrong with it
+                Logging.Log($"Failed to read imported audio - {file}", LogSeverity.WARN, ex);
+            }
+
+            if (file != asset)
+                File.Copy(file, asset, true);
         }
 
         /// <summary>

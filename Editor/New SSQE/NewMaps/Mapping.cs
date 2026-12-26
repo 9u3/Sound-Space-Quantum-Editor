@@ -91,9 +91,7 @@ namespace New_SSQE.NewMaps
                 id = FormatUtils.FixID(id);
                 _current.SoundID = id;
 
-                if (fileName != Assets.CachedAt($"{id}.asset"))
-                    File.Copy(fileName, Assets.CachedAt($"{id}.asset"), true);
-
+                MusicPlayer.Import(fileName, id);
                 return MusicPlayer.Load(Assets.CachedAt($"{id}.asset"));
             }
 

@@ -44,6 +44,11 @@ namespace New_SSQE.Audio
         /// </summary>
         public const int PERIOD_MILLISECONDS = 4;
 
+        /// <summary>
+        /// Silence the MP3 encoder adds before the music, in samples per channel
+        /// </summary>
+        private const int MP3_ENCODER_DELAY = 1105;
+
         private static readonly AudioFormat format = new()
         {
             SampleRate = SAMPLE_RATE,
@@ -84,15 +89,29 @@ namespace New_SSQE.Audio
             device.Start();
         }
 
-        private static float[] GetResampledData(string filename, bool sourceIsMusic, out string fileType, bool retrying = false)
+        private static float[] GetResampledData(string filename, bool mono, out string fileType)
         {
-            engine.SetCodecPriority(ffmpegFactory.FactoryId, retrying ? -1 : 100);
+            try
+            {
+                return Decode(filename, mono, true, out fileType);
+            }
+            catch (Exception ex)
+            {
+                Logging.Log($"FFmpeg failed to decode audio, trying other codecs - {filename}", LogSeverity.WARN, ex);
+                return Decode(filename, mono, false, out fileType);
+            }
+        }
+
+        private static float[] Decode(string filename, bool mono, bool preferFFmpeg, out string fileType)
+        {
+            engine.SetCodecPriority(ffmpegFactory.FactoryId, preferFFmpeg ? 100 : -1);
 
             byte[] bytes = File.ReadAllBytes(filename);
             using MemoryStream stream = new(bytes);
 
-            ISoundDataProvider provider = sourceIsMusic ? new StreamDataProvider(engine, stream) : new AssetDataProvider(engine, stream);
-            fileType = provider.FormatInfo?.FormatName.ToLower() ?? "";
+            // StreamDataProvider returns garbage for some formats, such as M4A and FLAC
+            using AssetDataProvider provider = new(engine, stream);
+            fileType = $"{provider.FormatInfo?.FormatName}/{provider.FormatInfo?.CodecName}".ToLower();
 
             List<float> parsed = new(provider.Length);
             float[] buffer = new float[provider.SampleRate];
@@ -130,7 +149,7 @@ namespace New_SSQE.Audio
             float[] resampled = MathHelper.ResampleLinear(data, provider.FormatInfo?.ChannelCount ?? 2, provider.SampleRate, format.SampleRate);
             data = [];
 
-            if (_mono)
+            if (mono)
             {
                 for (int i = 0; i < resampled.Length; i += 2)
                 {
@@ -146,23 +165,16 @@ namespace New_SSQE.Audio
             for (int i = 0; i < resampled.Length; i++)
             {
                 if (float.IsNaN(resampled[i]))
-                {
-                    if (retrying)
-                        throw new InvalidDataException("Corrupted sample data");
-
-                    provider.Dispose();
-                    return GetResampledData(filename, sourceIsMusic, out fileType, true);
-                }
+                    throw new InvalidDataException("Corrupted sample data");
             }
 
-            provider.Dispose();
             return resampled;
         }
 
         private static void EnqueueNewSound(string filename)
         {
             if (!providers.TryGetValue(filename, out ISoundDataProvider? provider))
-                provider = new RawDataProvider(GetResampledData(filename, false, out _));
+                provider = new RawDataProvider(GetResampledData(filename, _mono, out _));
 
             Queue<Player> queue = cache[filename];
             Player player = new(engine, format, provider);
@@ -223,11 +235,11 @@ namespace New_SSQE.Audio
         /// Load a music file from <paramref name="filename"/> and return its <see cref="Player"/>
         /// </summary>
         /// <param name="filename">The file to load music from</param>
-        /// <param name="fileType">The audio format associated with this file, not the same as the file extension!</param>
+        /// <param name="fileType">The audio format and codec associated with this file, not the same as the file extension!</param>
         /// <returns>A <see cref="Player"/> containing the loaded music with a <see cref="TempoProvider"/> as its <see cref="ISoundDataProvider"/></returns>
         public static Player InitializeMusic(string filename, out string fileType)
         {
-            TempoProvider provider = new(GetResampledData(filename, true, out fileType), format);
+            TempoProvider provider = new(GetResampledData(filename, _mono, out fileType), format);
             Player player = new(engine, format, provider);
 
             device.MasterMixer.AddComponent(player);
@@ -284,17 +296,38 @@ namespace New_SSQE.Audio
         /// <returns>Whether encoding succeeded</returns>
         public static bool EncodeMusic(Player player, string filename)
         {
+            return player.DataProvider is TempoProvider provider && EncodeMusic(provider, filename);
+        }
+
+        /// <summary>
+        /// Encode the music at <paramref name="source"/> as an MP3 file to <paramref name="filename"/>, unless it's already in a format that games can play
+        /// </summary>
+        /// <param name="source">The file to load music from</param>
+        /// <param name="filename">The destination file for the encoded MP3</param>
+        /// <param name="started">Called before converting, only if the music has to be converted</param>
+        /// <returns>Whether an MP3 was written</returns>
+        public static bool EncodeIfNeeded(string source, string filename, Action started)
+        {
+            // Never mixed down to mono, as that would become permanent
+            float[] data = GetResampledData(source, false, out string fileType);
+            if (fileType.StartsWith("mp3") || fileType == "ogg/vorbis")
+                return false;
+
+            started();
+            return EncodeMusic(new TempoProvider(data, format), filename);
+        }
+
+        private static bool EncodeMusic(TempoProvider provider, string filename)
+        {
             try
             {
-                if (player.DataProvider is not TempoProvider provider)
-                    return false;
-
-                using Stream stream = File.OpenWrite(filename);
+                using Stream stream = File.Create(filename);
                 ISoundEncoder? encoder = ffmpegFactory.CreateEncoder(stream, "mp3", format);
                 if (encoder == null)
                     return false;
 
-                provider.Seek(0);
+                // Skipped so the converted music stays in sync with the original
+                provider.Seek(MP3_ENCODER_DELAY * format.Channels);
 
                 float[] buffer = new float[SAMPLE_RATE];
                 int samples = 0;
